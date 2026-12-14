@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공정능력(Cp / Cpk) &amp; 불량 판정 계산기</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'danger': '#B91C1C',
+            'on-danger': '#FFFFFF',
+            'danger-container': '#FEE2E2',
+            'on-danger-container': '#7F1D1D',
+            'info': '#0369A1',
+            'on-info': '#FFFFFF',
+            'info-container': '#E0F2FE',
+            'on-info-container': '#0C4A6E',
+            'light-primary': '#004AC6',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#2563EB',
+            'light-on-primary-container': '#FFFFFF',
+            'light-secondary': '#495C95',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#DBE1FF',
+            'light-on-secondary-container': '#182D63',
+            'light-tertiary': '#943700',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#FFEDE6',
+            'light-on-tertiary-container': '#581E00',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#191B23',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#E2E8F0',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F1F5F9',
+            'light-surface-container': '#E8EEF5',
+            'light-surface-container-high': '#E2E8F0',
+            'light-surface-container-highest': '#CBD5E1',
+            'light-on-surface': '#191B23',
+            'light-surface-variant': '#E2E8F0',
+            'light-on-surface-variant': '#434655',
+            'light-outline': '#64748B',
+            'light-outline-variant': '#CBD5E1',
+            'light-inverse-surface': '#1E293B',
+            'light-inverse-on-surface': '#F8FAFC',
+            'light-inverse-primary': '#B4C5FF',
+            'dark-primary': '#B4C5FF',
+            'dark-on-primary': '#002A78',
+            'dark-primary-container': '#2563EB',
+            'dark-on-primary-container': '#EEEFFF',
+            'dark-secondary': '#B4C5FF',
+            'dark-on-secondary': '#182D63',
+            'dark-secondary-container': '#33467E',
+            'dark-on-secondary-container': '#DBE1FF',
+            'dark-tertiary': '#FFB596',
+            'dark-on-tertiary': '#581E00',
+            'dark-tertiary-container': '#BC4800',
+            'dark-on-tertiary-container': '#FFEDE6',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#0F172A',
+            'dark-on-background': '#E2E8F0',
+            'dark-surface': '#0F172A',
+            'dark-surface-dim': '#0F172A',
+            'dark-surface-bright': '#334155',
+            'dark-surface-container-lowest': '#1E293B',
+            'dark-surface-container-low': '#1E293B',
+            'dark-surface-container': '#243044',
+            'dark-surface-container-high': '#2E3B52',
+            'dark-surface-container-highest': '#3B4963',
+            'dark-on-surface': '#F1F5F9',
+            'dark-surface-variant': '#334155',
+            'dark-on-surface-variant': '#CBD5E1',
+            'dark-outline': '#94A3B8',
+            'dark-outline-variant': '#334155',
+            'dark-inverse-surface': '#F1F5F9',
+            'dark-inverse-on-surface': '#0F172A',
+            'dark-inverse-primary': '#0053DB',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '40px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Red Hat Text"', 'sans-serif'],
+            'title': ['"Red Hat Text"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 영역 (Header) -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant sticky top-0 z-20">
+      <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">analytics</span>
+          </div>
+          <div>
+            <h1 class="font-headline text-headline-lg text-light-on-surface text-balance">
+              공정능력(Cp / Cpk) &amp; 불량 판정 계산기
+            </h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              제조 공정 데이터 기반 품질 안정성 즉시 진단
+            </p>
+          </div>
+        </div>
+
+        <!-- 우측: 빠른 시연용 프리셋 버튼 3개 + 초보자 가이드 버튼 -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant mr-1 hidden sm:inline">빠른 예시:</span>
+
+          <button id="preset-a" data-preset="A" type="button" class="preset-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span>예시 A: 양호 공정</span>
+          </button>
+
+          <button id="preset-b" data-preset="B" type="button" class="preset-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+            <span>예시 B: 치우침 발생</span>
+          </button>
+
+          <button id="preset-c" data-preset="C" type="button" class="preset-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+            <span>예시 C: 산포 과다·불량</span>
+          </button>
+
+          <button id="toggle-guide-btn" type="button" aria-expanded="false" aria-controls="beginner-guide-panel" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">help</span>
+            <span>초보자 가이드</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 초보자용 핵심 용어 30초 가이드 (토글) -->
+      <div id="beginner-guide-panel" hidden class="bg-light-surface-container-low border-t border-light-outline-variant">
+        <div class="max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center gap-1.5 font-label text-label-lg text-light-primary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">straighten</span>
+                <span>1. 규격 (LSL / USL)이란?</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                합격품으로 인정하는 최소값(LSL)과 최대값(USL)입니다. 이 범위를 하나라도 벗어나면 불량(NG)으로 판정됩니다.
+              </p>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center gap-1.5 font-label text-label-lg text-light-primary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">unfold_less</span>
+                <span>2. Cp vs Cpk 차이점</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                <strong>Cp</strong>는 측정값이 얼마나 고르게 모여있는지(산포)만 보며, <strong>Cpk</strong>는 목표 중심에서 한쪽으로 치우친 정도까지 반영한 실제 합격 능력입니다.
+              </p>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex flex-col gap-1">
+              <div class="flex items-center gap-1.5 font-label text-label-lg text-light-primary">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">traffic</span>
+                <span>3. Cpk 기준 (1.33 이상 권장)</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                보통 <strong>1.33 이상</strong>이면 양산 적합(B등급), <strong>1.67 이상</strong>이면 매우 우수(A등급), <strong>1.00 미만</strong>이면 불량 발생 위험이 높습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 메인 2단 레이아웃 -->
+    <main class="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- 좌측 패널: 규격 및 측정 데이터 입력 (Input Panel) -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+
+          <!-- 1. 규격 설정 카드 -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface">1. 규격 설정 (Specification)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">도면의 허용 최소·최대 치수를 입력하세요.</p>
+              </div>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface">품목 / 공정명 (선택 입력)</span>
+                <input id="input-process-name" type="text" placeholder="예: 외경 연삭 공정 (Ø20.00 ± 0.05)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+              </label>
+
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface">하한 (LSL)</span>
+                  <input id="input-lsl" type="number" step="any" inputmode="decimal" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface">목표 (Target)</span>
+                  <input id="input-target" type="number" step="any" inputmode="decimal" class="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-2.5 py-2 font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface">상한 (USL)</span>
+                  <input id="input-usl" type="number" step="any" inputmode="decimal" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+                </label>
+              </div>
+
+              <p id="spec-helper-text" class="font-body text-body-md text-light-on-surface-variant bg-light-surface-container-low rounded px-3 py-2">
+                허용 공차 폭: <strong class="font-mono text-light-on-surface tabular-nums" id="spec-width-display">0.100</strong> · LSL ≤ 목표 ≤ USL
+              </p>
+            </div>
+          </article>
+
+          <!-- 2. 측정 데이터 입력 카드 -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header>
+              <h2 class="font-title text-title-md text-light-on-surface">2. 측정 데이터 입력</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-balance">쉼표(,), 공백, 줄바꿈(엑셀 열 복사)으로 구분해 입력하세요.</p>
+            </header>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="sr-only">측정값 목록</span>
+              <textarea id="input-data" rows="7" placeholder="예: 20.01, 19.99, 20.02&#10;또는 엑셀에서 복사한 열 데이터를 그대로 붙여넣으세요." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-mono text-mono-md text-light-on-surface tabular-nums placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change"></textarea>
+            </label>
+
+            <footer class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <div class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-light-primary" aria-hidden="true">fact_check</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">
+                  인식된 데이터: <strong id="sample-count" class="text-light-on-surface tabular-nums">0개</strong>
+                </span>
+              </div>
+              <button id="reset-btn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">refresh</span>
+                <span>초기화</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- 입력 오류 메시지 (필요 시 표시) -->
+          <div id="input-error-banner" hidden role="alert" class="rounded-md bg-danger-container border border-danger/30 px-gutter-md py-3 text-on-danger-container flex items-start gap-2">
+            <span class="material-symbols-outlined text-lg shrink-0 mt-0.5" aria-hidden="true">error</span>
+            <p id="input-error-text" class="font-body text-body-md">규격 하한(LSL)은 상한(USL)보다 작아야 하며, 최소 2개 이상의 숫자를 입력해 주세요.</p>
+          </div>
+
+          <!-- 3. 주요 실행 버튼 (Primary CTA) -->
+          <button id="analyze-btn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 active:scale-[0.99] transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">play_arrow</span>
+            <span>공정능력 분석 실행</span>
+          </button>
+        </aside>
+
+        <!-- 우측 패널: 분석 결과 및 진단 대시보드 (Result Dashboard) -->
+        <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+
+          <!-- A. 핵심 판정 배너 (Status & Action Banner) -->
+          <div id="status-banner" role="status" aria-live="polite" class="rounded-md border p-gutter-lg flex flex-col sm:flex-row sm:items-start gap-gutter-md transition-colors duration-surface-enter ease-surface-enter bg-danger-container border-danger/30 text-on-danger-container">
+            <div id="banner-icon-wrap" class="w-11 h-11 rounded-full bg-danger text-on-danger flex items-center justify-center shrink-0">
+              <span id="banner-icon" class="material-symbols-outlined text-2xl" aria-hidden="true">warning</span>
+            </div>
+            <div class="flex-1 flex flex-col gap-1.5">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span id="banner-grade-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-danger text-on-danger font-label text-label-sm">D등급</span>
+                <h2 id="banner-headline" class="font-headline text-headline-md text-balance">
+                  부적합 / 불량 발생 (D등급) | 즉시 공정 개선 및 전수검사가 필요합니다.
+                </h2>
+              </div>
+              <p id="banner-comment" class="font-body text-body-lg text-pretty">
+                원포인트 진단 코멘트가 여기에 표시됩니다.
+              </p>
+              <p id="banner-process-meta" class="font-label text-label-sm opacity-85">
+                대상 공정: 외경 연삭 공정 (Ø20.00 ± 0.05)
+              </p>
+            </div>
+          </div>
+
+          <!-- B. 주요 지표 KPI 카드 그리드 (4열 카드) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+
+            <!-- KPI 1: 실질 공정능력 (Cpk) -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <h3 class="font-label text-label-sm text-light-on-surface-variant">실질 공정능력 (Cpk)</h3>
+                <span id="kpi-cpk-badge" class="px-2 py-0.5 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm">부적합</span>
+              </header>
+              <div id="kpi-cpk-value" class="font-headline text-display-lg text-light-on-surface tabular-nums">0.00</div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                치우침까지 반영한 실제 합격 능력 (1.33 이상 권장)
+              </p>
+            </article>
+
+            <!-- KPI 2: 잠재 공정능력 (Cp) -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <h3 class="font-label text-label-sm text-light-on-surface-variant">잠재 공정능력 (Cp)</h3>
+                <span id="kpi-cp-badge" class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">산포 지표</span>
+              </header>
+              <div id="kpi-cp-value" class="font-headline text-display-lg text-light-on-surface tabular-nums">0.00</div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                중심만 맞추면 달성 가능한 최대 능력
+              </p>
+            </article>
+
+            <!-- KPI 3: 평균 & 표준편차 -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <h3 class="font-label text-label-sm text-light-on-surface-variant">평균 (x̄) &amp; 표준편차 (s)</h3>
+                <span id="kpi-bias-badge" class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-sm tabular-nums">k=0.00</span>
+              </header>
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">평균</span>
+                  <span id="kpi-mean-value" class="font-headline text-headline-md text-light-on-surface tabular-nums">0.000</span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">표준편차</span>
+                  <span id="kpi-std-value" class="font-headline text-headline-md text-light-on-surface tabular-nums">0.0000</span>
+                </div>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                k는 목표 중심 대비 치우침 비율 (0에 가까울수록 좋음)
+              </p>
+            </article>
+
+            <!-- KPI 4: 불량 판정 (OK / NG) -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-sm">
+              <header class="flex items-center justify-between gap-gutter-xs">
+                <h3 class="font-label text-label-sm text-light-on-surface-variant">불량 판정 (OK / NG)</h3>
+                <span id="kpi-ng-rate-badge" class="px-2 py-0.5 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums">NG 0.0%</span>
+              </header>
+              <div class="flex items-baseline gap-2">
+                <span id="kpi-ok-count" class="font-headline text-headline-lg text-success tabular-nums">0</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">양품</span>
+                <span class="text-light-outline-variant">/</span>
+                <span id="kpi-ng-count" class="font-headline text-headline-lg text-danger tabular-nums">0</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">불량</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden flex">
+                <div id="kpi-ok-bar" class="bg-success h-full transition-all duration-surface-enter" style="width: 100%"></div>
+                <div id="kpi-ng-bar" class="bg-danger h-full transition-all duration-surface-enter" style="width: 0%"></div>
+              </div>
+            </article>
+
+          </div>
+
+          <!-- C. 공정 분포 시각화 차트 영역 (Distribution Visualization) -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface">공정 분포 히스토그램 &amp; 규격선</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant text-balance">
+                  파란 실선(현재 평균)이 회색 점선(목표)에 가깝고, 모든 막대가 빨간 점선(LSL~USL) 안에 있어야 안전합니다.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-label-sm font-label shrink-0">
+                <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant">
+                  <span class="w-3 h-0.5 border-t-2 border-dashed border-danger inline-block"></span> LSL/USL
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant">
+                  <span class="w-3 h-0.5 border-t-2 border-dashed border-light-outline inline-block"></span> 목표(Target)
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant">
+                  <span class="w-3 h-0.5 bg-light-primary inline-block"></span> 공정 평균(x̄)
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-light-on-surface-variant">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-danger inline-block"></span> 규격 이탈(NG)
+                </span>
+              </div>
+            </header>
+
+            <div class="w-full overflow-x-auto">
+              <div id="chart-container" class="min-w-[540px] w-full">
+                <!-- SVG 히스토그램이 동적으로 렌더링됩니다 -->
+              </div>
+            </div>
+          </article>
+
+          <!-- D. 개별 측정값 판정 테이블 (Data Inspection Table) -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface">개별 측정값 판정 내역</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">
+                  규격을 벗어난 불량(NG) 항목은 연한 빨간색으로 강조 표시됩니다.
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="filter-all-btn" type="button" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">
+                  <span>전체 보기</span>
+                </button>
+                <button id="filter-ng-btn" type="button" class="px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change">
+                  <span>불량(NG)만 보기</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface-container-lowest">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">번호 (No.)</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">측정값</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant">목표 대비 편차</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-sm text-light-on-surface-variant text-right">판정 상태</th>
+                  </tr>
+                </thead>
+                <tbody id="inspection-table-body" class="divide-y divide-light-outline-variant">
+                  <!-- JS에서 동적으로 행 생성 -->
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 시연용 프리셋 데이터 (양호 / 치우침 / 산포 과다)
+      const PRESETS = {
+        A: {
+          name: '외경 연삭 공정 (Ø20.00 ± 0.05) — 양호',
+          lsl: 19.95,
+          target: 20.00,
+          usl: 20.05,
+          data: '20.005, 19.994, 20.011, 19.989, 20.003, 19.997, 20.012, 19.991, 20.000, 20.008, 19.995, 20.006, 19.992, 20.009, 19.996'
+        },
+        B: {
+          name: '외경 연삭 공정 (Ø20.00 ± 0.05) — 치우침',
+          lsl: 19.95,
+          target: 20.00,
+          usl: 20.05,
+          data: '20.032, 20.028, 20.041, 20.035, 20.022, 20.044, 20.038, 20.029, 20.053, 20.034, 20.026, 20.039, 20.031, 20.042, 20.036'
+        },
+        C: {
+          name: '내경 보링 공정 (Ø20.00 ± 0.05) — 산포 과다',
+          lsl: 19.95,
+          target: 20.00,
+          usl: 20.05,
+          data: '19.942, 20.015, 19.978, 20.064, 19.995, 20.038, 19.955, 20.058, 19.938, 20.012, 19.984, 20.047, 19.962, 20.029, 19.991'
+        }
+      };
+
+      const elProcessName = document.getElementById('input-process-name');
+      const elLsl = document.getElementById('input-lsl');
+      const elTarget = document.getElementById('input-target');
+      const elUsl = document.getElementById('input-usl');
+      const elData = document.getElementById('input-data');
+      const elSampleCount = document.getElementById('sample-count');
+      const elSpecWidth = document.getElementById('spec-width-display');
+      const elErrorBanner = document.getElementById('input-error-banner');
+      const elErrorText = document.getElementById('input-error-text');
+
+      const elAnalyzeBtn = document.getElementById('analyze-btn');
+      const elResetBtn = document.getElementById('reset-btn');
+      const elGuideBtn = document.getElementById('toggle-guide-btn');
+      const elGuidePanel = document.getElementById('beginner-guide-panel');
+
+      const elFilterAllBtn = document.getElementById('filter-all-btn');
+      const elFilterNgBtn = document.getElementById('filter-ng-btn');
+
+      let currentFilter = 'ALL';
+      let lastResults = null;
+      let targetManuallyEdited = false;
+
+      // 입력 문자열에서 유효한 숫자 배열만 추출
+      function parseValues(raw) {
+        if (!raw) return [];
+        return raw
+          .split(/[\s,;\t\n]+/)
+          .map(s => s.trim())
+          .filter(s => s.length > 0)
+          .map(Number)
+          .filter(n => Number.isFinite(n));
+      }
+
+      function updateSampleCount() {
+        const vals = parseValues(elData.value);
+        elSampleCount.textContent = vals.length + '개';
+      }
+
+      // 규격 폭 및 비대칭 목표 안내 업데이트
+      function updateSpecHelper() {
+        const lsl = parseFloat(elLsl.value);
+        const usl = parseFloat(elUsl.value);
+        if (Number.isFinite(lsl) && Number.isFinite(usl)) {
+          const mid = (lsl + usl) / 2;
+          if (!targetManuallyEdited) {
+            elTarget.value = mid.toFixed(3).replace(/\.?0+$/, '');
+          }
+          const target = parseFloat(elTarget.value);
+          const width = usl - lsl;
+          const isAsymmetric = Number.isFinite(target) && Math.abs(target - mid) > 1e-9;
+          const asymNote = isAsymmetric ? ' · 비대칭 목표 적용됨' : ' · LSL ≤ 목표 ≤ USL';
+          const currentWidthEl = document.getElementById('spec-width-display');
+          if (currentWidthEl) {
+            currentWidthEl.textContent = width > 0 ? width.toFixed(3) : '오류';
+          }
+          if (elSpecWidth && elSpecWidth.parentElement) {
+            elSpecWidth.parentElement.innerHTML = `허용 공차 폭: <strong class="font-mono text-light-on-surface tabular-nums" id="spec-width-display">${width > 0 ? width.toFixed(3) : '오류'}</strong>${asymNote}`;
+          }
+        }
+      }
+
+      // 공정능력(Cp, Cpk), 치우침도(k), 불량 판정 계산
+      function calculateStats(values, lsl, target, usl) {
+        const n = values.length;
+        const mean = values.reduce((acc, v) => acc + v, 0) / n;
+        const variance = values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (n - 1);
+        const std = Math.sqrt(variance);
+
+        // 1. 표준편차 s = 0 (모든 측정값 동일) 예외 처리
+        const isZeroStd = std < 1e-12;
+        const cp = isZeroStd ? Infinity : (usl - lsl) / (6 * std);
+        const cpu = isZeroStd ? (mean <= usl ? Infinity : -Infinity) : (usl - mean) / (3 * std);
+        const cpl = isZeroStd ? (mean >= lsl ? Infinity : -Infinity) : (mean - lsl) / (3 * std);
+        const cpk = Math.min(cpu, cpl);
+
+        // 2. 치우침도(k): 비대칭 공차 입력 시에도 사용자가 설정한 Target 기준으로 정밀 산출
+        const mid = (usl + lsl) / 2;
+        const refCenter = Number.isFinite(target) ? target : mid;
+        const halfTol = Math.min(usl - refCenter, refCenter - lsl) > 0
+          ? (mean >= refCenter ? (usl - refCenter) : (refCenter - lsl))
+          : (usl - lsl) / 2;
+        const k = halfTol > 0 ? Math.abs(refCenter - mean) / halfTol : 0;
+
+        // 3. JavaScript 부동소수점 경계값 판정 오차 보정 (EPS = 1e-12)
+        const EPS = 1e-12;
+        let okCount = 0;
+        let ngCount = 0;
+        const rows = values.map((val, idx) => {
+          const isLow = val < lsl - EPS;
+          const isHigh = val > usl + EPS;
+          const isNg = isLow || isHigh;
+          if (isNg) ngCount++;
+          else okCount++;
+          return {
+            no: idx + 1,
+            value: val,
+            diff: val - target,
+            isNg,
+            reason: isLow ? '하한 미달' : isHigh ? '상한 초과' : ''
+          };
+        });
+
+        return { n, mean, std, isZeroStd, cp, cpk, k, okCount, ngCount, rows, lsl, target, usl };
+      }
+
+      function formatCapability(val) {
+        if (!Number.isFinite(val)) {
+          return val > 0 ? '∞' : '-∞';
+        }
+        return val.toFixed(2);
+      }
+
+      function getGradeInfo(stats) {
+        const { cpk, cp, mean, lsl, usl, ngCount, isZeroStd } = stats;
+        const mid = (lsl + usl) / 2;
+        const shiftDir = mean > mid ? '상한(USL)' : '하한(LSL)';
+        const cpStr = isZeroStd ? '∞(산포없음)' : cp.toFixed(2);
+        const cpkStr = isZeroStd ? (ngCount === 0 ? '∞(산포없음)' : '-∞') : cpk.toFixed(2);
+
+        if (cpk >= 1.67 && ngCount === 0) {
+          return {
+            grade: 'A등급',
+            badgeText: '매우 우수',
+            headline: '매우 우수 (A등급) | 공정이 매우 안정적입니다.',
+            comment: isZeroStd
+              ? '모든 측정값이 규격 내에서 오차 없이 완벽하게 일치합니다(표준편차 s = 0). 측정기 분해능 및 현재 공정 조건을 유지하세요.'
+              : `산포(Cp ${cpStr})와 중심 일치(Cpk ${cpkStr}) 모두 이상적입니다. 현재 공정 조건을 그대로 유지하세요.`,
+            bannerClass: 'bg-info-container border-info/30 text-on-info-container',
+            iconWrapClass: 'bg-info text-on-info',
+            badgeClass: 'bg-info text-on-info',
+            kpiBadgeClass: 'bg-info-container text-on-info-container',
+            icon: 'verified'
+          };
+        }
+        if (cpk >= 1.33 && ngCount === 0) {
+          return {
+            grade: 'B등급',
+            badgeText: '양호 / 적합',
+            headline: '양호 / 적합 (B등급) | 양산 기준을 충족합니다.',
+            comment: `안정적인 공정 능력(Cpk ${cpkStr})을 확보했습니다. 주기적인 샘플링 검사로 현재 수준을 관리하세요.`,
+            bannerClass: 'bg-success-container border-success/30 text-on-success-container',
+            iconWrapClass: 'bg-success text-on-success',
+            badgeClass: 'bg-success text-on-success',
+            kpiBadgeClass: 'bg-success-container text-on-success-container',
+            icon: 'check_circle'
+          };
+        }
+        if (cpk >= 1.00 && ngCount === 0) {
+          const shiftNote = cp >= 1.33
+            ? `산포(Cp ${cpStr})는 양호하나 평균이 ${shiftDir} 쪽으로 치우쳐 있습니다. 공구 오프셋(Offset) 조정을 권장합니다.`
+            : `산포가 다소 넓어(Cp ${cpStr}) 규격 이탈 위험이 있습니다. 설비 진동 및 작업 조건 점검이 필요합니다.`;
+          return {
+            grade: 'C등급',
+            badgeText: '주의 / 관리 필요',
+            headline: '주의 / 관리 필요 (C등급) | 규격 이탈 위험이 있어 보정이 필요합니다.',
+            comment: shiftNote,
+            bannerClass: 'bg-warning-container border-warning/30 text-on-warning-container',
+            iconWrapClass: 'bg-warning text-on-warning',
+            badgeClass: 'bg-warning text-on-warning',
+            kpiBadgeClass: 'bg-warning-container text-on-warning-container',
+            icon: 'warning'
+          };
+        }
+
+        const reasonNote = cp >= 1.33
+          ? `산포(Cp = ${cpStr})는 양호하나 평균이 ${shiftDir} 쪽으로 크게 치우쳐 있습니다. 즉시 공구 오프셋(Offset)을 목표값(${stats.target.toFixed(2)}) 방향으로 보정하세요.`
+          : `측정값의 흔들림(산포, Cp = ${cpStr}) 자체가 규격 폭보다 큽니다. 설비 정밀도 점검 및 불량품 전수 선별이 필요합니다.`;
+
+        return {
+          grade: 'D등급',
+          badgeText: '부적합',
+          headline: '부적합 / 불량 발생 (D등급) | 즉시 공정 개선 및 전수검사가 필요합니다.',
+          comment: reasonNote,
+          bannerClass: 'bg-danger-container border-danger/30 text-on-danger-container',
+          iconWrapClass: 'bg-danger text-on-danger',
+          badgeClass: 'bg-danger text-on-danger',
+          kpiBadgeClass: 'bg-danger-container text-on-danger-container',
+          icon: 'error'
+        };
+      }
+
+      function renderBannerAndKpis(stats) {
+        const info = getGradeInfo(stats);
+
+        const banner = document.getElementById('status-banner');
+        banner.className = 'rounded-md border p-gutter-lg flex flex-col sm:flex-row sm:items-start gap-gutter-md transition-colors duration-surface-enter ease-surface-enter ' + info.bannerClass;
+
+        const iconWrap = document.getElementById('banner-icon-wrap');
+        iconWrap.className = 'w-11 h-11 rounded-full flex items-center justify-center shrink-0 ' + info.iconWrapClass;
+        document.getElementById('banner-icon').textContent = info.icon;
+
+        const gradeBadge = document.getElementById('banner-grade-badge');
+        gradeBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm ' + info.badgeClass;
+        gradeBadge.textContent = info.grade;
+
+        document.getElementById('banner-headline').textContent = info.headline;
+        document.getElementById('banner-comment').textContent = info.comment;
+        const procName = elProcessName.value.trim() || '지정되지 않은 공정';
+        document.getElementById('banner-process-meta').textContent = `대상 공정: ${procName} · 샘플 ${stats.n}개 기준`;
+
+        document.getElementById('kpi-cpk-value').textContent = formatCapability(stats.cpk);
+        const cpkBadge = document.getElementById('kpi-cpk-badge');
+        cpkBadge.className = 'px-2 py-0.5 rounded-full font-label text-label-sm ' + info.kpiBadgeClass;
+        cpkBadge.textContent = info.badgeText;
+
+        document.getElementById('kpi-cp-value').textContent = formatCapability(stats.cp);
+
+        document.getElementById('kpi-mean-value').textContent = stats.mean.toFixed(3);
+        document.getElementById('kpi-std-value').textContent = stats.std.toFixed(4);
+        document.getElementById('kpi-bias-badge').textContent = `k=${stats.k.toFixed(2)}`;
+
+        const ngRate = stats.n > 0 ? (stats.ngCount / stats.n) * 100 : 0;
+        const okRate = 100 - ngRate;
+        document.getElementById('kpi-ok-count').textContent = stats.okCount;
+        document.getElementById('kpi-ng-count').textContent = stats.ngCount;
+        const ngRateBadge = document.getElementById('kpi-ng-rate-badge');
+        ngRateBadge.textContent = `NG ${ngRate.toFixed(1)}%`;
+        ngRateBadge.className = stats.ngCount > 0
+          ? 'px-2 py-0.5 rounded-full bg-danger-container text-on-danger-container font-label text-label-sm tabular-nums'
+          : 'px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums';
+
+        document.getElementById('kpi-ok-bar').style.width = `${okRate}%`;
+        document.getElementById('kpi-ng-bar').style.width = `${ngRate}%`;
+      }
+
+      // 4. 히스토그램 구간(Bin)이 LSL과 USL 규격선과 정확히 맞물리도록 분할
+      function renderHistogram(stats) {
+        const container = document.getElementById('chart-container');
+        const values = stats.rows.map(r => r.value);
+        const minData = Math.min(...values, stats.lsl);
+        const maxData = Math.max(...values, stats.usl);
+        const span = maxData - minData || 0.1;
+        const pad = span * 0.14;
+        const xMin = minData - pad;
+        const xMax = maxData + pad;
+
+        const specSpan = stats.usl - stats.lsl;
+        const innerBins = Math.min(8, Math.max(4, Math.round(Math.sqrt(values.length))));
+        const binWidth = specSpan / innerBins;
+
+        const leftExtraBins = Math.max(1, Math.ceil((stats.lsl - xMin) / binWidth));
+        const rightExtraBins = Math.max(1, Math.ceil((xMax - stats.usl) / binWidth));
+
+        const alignedXMin = stats.lsl - leftExtraBins * binWidth;
+        const totalBins = leftExtraBins + innerBins + rightExtraBins;
+        const alignedXMax = alignedXMin + totalBins * binWidth;
+
+        const bins = Array.from({ length: totalBins }, (_, i) => {
+          const start = alignedXMin + i * binWidth;
+          const end = alignedXMin + (i + 1) * binWidth;
+          const isOut = i < leftExtraBins || i >= leftExtraBins + innerBins;
+          return {
+            start,
+            end,
+            count: 0,
+            isOut
+          };
+        });
+
+        const EPS = 1e-12;
+        values.forEach(v => {
+          let idx;
+          if (v < stats.lsl - EPS) {
+            idx = Math.floor((v - alignedXMin) / binWidth);
+            idx = Math.max(0, Math.min(leftExtraBins - 1, idx));
+          } else if (v > stats.usl + EPS) {
+            idx = leftExtraBins + innerBins + Math.floor((v - stats.usl) / binWidth);
+            idx = Math.max(leftExtraBins + innerBins, Math.min(totalBins - 1, idx));
+          } else {
+            idx = leftExtraBins + Math.floor((v - stats.lsl) / binWidth);
+            idx = Math.max(leftExtraBins, Math.min(leftExtraBins + innerBins - 1, idx));
+          }
+          bins[idx].count++;
+        });
+
+        const maxCount = Math.max(1, ...bins.map(b => b.count));
+
+        const W = 720;
+        const H = 260;
+        const margin = { top: 34, right: 24, bottom: 38, left: 40 };
+        const plotW = W - margin.left - margin.right;
+        const plotH = H - margin.top - margin.bottom;
+
+        const xScale = val => margin.left + ((val - alignedXMin) / (alignedXMax - alignedXMin)) * plotW;
+        const yScale = cnt => margin.top + plotH - (cnt / maxCount) * plotH;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none" role="img" aria-label="공정 분포 히스토그램 및 규격선 차트">`;
+
+        const yTicks = Math.min(5, maxCount);
+        for (let i = 0; i <= yTicks; i++) {
+          const val = Math.round((maxCount / yTicks) * i);
+          const y = yScale(val);
+          svg += `<line x1="${margin.left}" y1="${y}" x2="${W - margin.right}" y2="${y}" stroke="#E2E8F0" stroke-width="1" />`;
+          svg += `<text x="${margin.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748B" font-family="Source Code Pro, monospace">${val}</text>`;
+        }
+
+        const xLsl = xScale(stats.lsl);
+        const xUsl = xScale(stats.usl);
+        svg += `<rect x="${xLsl}" y="${margin.top}" width="${Math.max(0, xUsl - xLsl)}" height="${plotH}" fill="#EFF6FF" opacity="0.55" />`;
+
+        bins.forEach(b => {
+          const bx = xScale(b.start) + 2;
+          const bw = Math.max(4, xScale(b.end) - xScale(b.start) - 4);
+          const by = yScale(b.count);
+          const bh = Math.max(0, margin.top + plotH - by);
+          const fill = b.isOut ? '#DC2626' : '#3B82F6';
+          const opacity = b.count === 0 ? '0' : b.isOut ? '0.88' : '0.82';
+          svg += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${fill}" opacity="${opacity}"><title>${b.start.toFixed(3)} ~ ${b.end.toFixed(3)}: ${b.count}개</title></rect>`;
+          if (b.count > 0) {
+            svg += `<text x="${bx + bw / 2}" y="${by - 5}" text-anchor="middle" font-size="11" font-weight="600" fill="${b.isOut ? '#B91C1C' : '#1E293B'}" font-family="Source Code Pro, monospace">${b.count}</text>`;
+          }
+        });
+
+        const xTarget = xScale(stats.target);
+        svg += `<line x1="${xTarget}" y1="${margin.top}" x2="${xTarget}" y2="${margin.top + plotH}" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 4" />`;
+        svg += `<text x="${xTarget}" y="${margin.top - 16}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569" font-family="Instrument Sans, sans-serif">목표 ${stats.target.toFixed(2)}</text>`;
+
+        const xMean = xScale(stats.mean);
+        svg += `<line x1="${xMean}" y1="${margin.top}" x2="${xMean}" y2="${margin.top + plotH}" stroke="#004AC6" stroke-width="2.5" />`;
+        svg += `<text x="${xMean}" y="${margin.top - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#004AC6" font-family="Instrument Sans, sans-serif">평균 ${stats.mean.toFixed(3)}</text>`;
+
+        svg += `<line x1="${xLsl}" y1="${margin.top}" x2="${xLsl}" y2="${margin.top + plotH}" stroke="#B91C1C" stroke-width="2" stroke-dasharray="5 4" />`;
+        svg += `<text x="${xLsl}" y="${margin.top - 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C" font-family="Source Code Pro, monospace">LSL ${stats.lsl.toFixed(2)}</text>`;
+
+        svg += `<line x1="${xUsl}" y1="${margin.top}" x2="${xUsl}" y2="${margin.top + plotH}" stroke="#B91C1C" stroke-width="2" stroke-dasharray="5 4" />`;
+        svg += `<text x="${xUsl}" y="${margin.top - 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#B91C1C" font-family="Source Code Pro, monospace">USL ${stats.usl.toFixed(2)}</text>`;
+
+        svg += `<line x1="${margin.left}" y1="${margin.top + plotH}" x2="${W - margin.right}" y2="${margin.top + plotH}" stroke="#CBD5E1" stroke-width="1.5" />`;
+        const xTicks = 5;
+        for (let i = 0; i <= xTicks; i++) {
+          const val = alignedXMin + ((alignedXMax - alignedXMin) / xTicks) * i;
+          const x = xScale(val);
+          svg += `<text x="${x}" y="${margin.top + plotH + 18}" text-anchor="middle" font-size="11" fill="#64748B" font-family="Source Code Pro, monospace">${val.toFixed(3)}</text>`;
+        }
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+      }
+
+      function renderTable(stats) {
+        const tbody = document.getElementById('inspection-table-body');
+        const filtered = currentFilter === 'NG'
+          ? stats.rows.filter(r => r.isNg)
+          : stats.rows;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" class="px-gutter-md py-6 text-center font-body text-body-md text-light-on-surface-variant">
+                ${currentFilter === 'NG' ? '규격을 벗어난 불량(NG) 데이터가 없습니다. 모든 제품이 양품입니다.' : '표시할 측정 데이터가 없습니다.'}
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(row => {
+          const diffSign = row.diff >= 0 ? '+' : '';
+          const diffText = `${diffSign}${row.diff.toFixed(3)}${row.reason ? ' (' + row.reason + ')' : ''}`;
+          if (row.isNg) {
+            return `
+              <tr class="bg-danger-container/40 hover:bg-danger-container/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-3 font-mono text-mono-md text-on-danger-container tabular-nums">${row.no}</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md text-on-danger-container tabular-nums font-semibold">${row.value.toFixed(3)}</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md text-on-danger-container tabular-nums">${diffText}</td>
+                <td class="px-gutter-md py-3 text-right">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-danger text-on-danger font-label text-label-sm">NG</span>
+                </td>
+              </tr>
+            `;
+          }
+          return `
+            <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+              <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant tabular-nums">${row.no}</td>
+              <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface tabular-nums font-semibold">${row.value.toFixed(3)}</td>
+              <td class="px-gutter-md py-3 font-mono text-mono-md text-light-on-surface-variant tabular-nums">${diffText}</td>
+              <td class="px-gutter-md py-3 text-right">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">OK</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function runAnalysis() {
+        updateSampleCount();
+        const lsl = parseFloat(elLsl.value);
+        const usl = parseFloat(elUsl.value);
+        const target = parseFloat(elTarget.value);
+        const values = parseValues(elData.value);
+
+        if (!Number.isFinite(lsl) || !Number.isFinite(usl) || lsl >= usl) {
+          elErrorText.textContent = '규격 하한(LSL)은 규격 상한(USL)보다 작아야 합니다.';
+          elErrorBanner.hidden = false;
+          return;
+        }
+        if (values.length < 2) {
+          elErrorText.textContent = '표준편차와 공정능력을 계산하려면 최소 2개 이상의 측정값이 필요합니다.';
+          elErrorBanner.hidden = false;
+          return;
+        }
+
+        elErrorBanner.hidden = true;
+        const safeTarget = Number.isFinite(target) ? target : (lsl + usl) / 2;
+        lastResults = calculateStats(values, lsl, safeTarget, usl);
+        renderBannerAndKpis(lastResults);
+        renderHistogram(lastResults);
+        renderTable(lastResults);
+      }
+
+      function applyPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        targetManuallyEdited = false;
+        elProcessName.value = p.name;
+        elLsl.value = p.lsl;
+        elTarget.value = p.target.toFixed(2);
+        elUsl.value = p.usl;
+        elData.value = p.data;
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          if (btn.dataset.preset === key) {
+            btn.classList.add('border-light-primary', 'bg-light-secondary-container/40');
+          } else {
+            btn.classList.remove('border-light-primary', 'bg-light-secondary-container/40');
+          }
+        });
+
+        updateSpecHelper();
+        runAnalysis();
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      elLsl.addEventListener('input', updateSpecHelper);
+      elUsl.addEventListener('input', updateSpecHelper);
+      elTarget.addEventListener('input', () => { targetManuallyEdited = true; });
+      elData.addEventListener('input', updateSampleCount);
+      elAnalyzeBtn.addEventListener('click', runAnalysis);
+
+      elResetBtn.addEventListener('click', () => {
+        elData.value = '';
+        updateSampleCount();
+        elData.focus();
+      });
+
+      elGuideBtn.addEventListener('click', () => {
+        const isHidden = elGuidePanel.hidden;
+        elGuidePanel.hidden = !isHidden;
+        elGuideBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      elFilterAllBtn.addEventListener('click', () => {
+        currentFilter = 'ALL';
+        elFilterAllBtn.className = 'px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change';
+        elFilterNgBtn.className = 'px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change';
+        if (lastResults) renderTable(lastResults);
+      });
+
+      elFilterNgBtn.addEventListener('click', () => {
+        currentFilter = 'NG';
+        elFilterNgBtn.className = 'px-3 py-1.5 rounded bg-danger text-on-danger font-label text-label-sm transition-colors duration-state-change';
+        elFilterAllBtn.className = 'px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container-high font-label text-label-sm transition-colors duration-state-change';
+        if (lastResults) renderTable(lastResults);
+      });
+
+      applyPreset('B');
+    })();
+  </script>
+</body>
+</html>
